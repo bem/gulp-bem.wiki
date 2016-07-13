@@ -45,6 +45,28 @@ streamFromArray.obj([
   })) // Stream<Vinyl> of js and css files with paths related to bundle.path
 ```
 
+Proposal 2:
+```js
+  // Stream<BemBundle>
+  .pipe(builder((bundle, src, filter) => {
+    filter(['styl'], stylus());
+    filter(['es'], babel());
+    return {
+      js: src('js', ['js', 'es']) // Making client JS code with templates
+        .pipe(grabTemplates(pipe(concat()).pipe(bemxjst.bemhtml()))) // Can we?
+        .pipe(concat()),
+      css: src('css', ['css', 'styl']) // CSS. What to do with duplicates?
+        .pipe(filterDuplicates())
+        .pipe(concat())
+        .pipe(postcss(...)),
+      'bemhtml.js': src(['bemhtml.js']) // Server templates
+        .pipe(concat())
+        .pipe(bemxjst.bemhtml())
+    };
+  }))
+  // Stream<Vinyl>
+```
+
 ## gulp-bem-bundler-fs
 
 ```js
