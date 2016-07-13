@@ -35,10 +35,11 @@ streamFromArray.obj([
     techs: (bundle, src) => {
       return {
         css: src(['css', 'styl']).pipe(concat()).pipe(stylus())
+        //? 'bemhtml.js': concat().pipe(bemxjst.bemhtml()),
         js: merge(
           src(['js', 'es']).pipe(concat()).pipe(babel()),
-          src(['bemhtml.js']).pipe(concat()).pipe(bemxjst.bemhtml())
-        )
+          //? src(['bemhtml.js'])
+        ).pipe(concat())
       };
     }
   })) // Stream<Vinyl> of js and css files with paths related to bundle.path
