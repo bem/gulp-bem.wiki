@@ -67,6 +67,29 @@ Proposal 2:
   // Stream<Vinyl>
 ```
 
+
+Proposal 2:
+```js
+  src(sourceTechs: String|String[], techsFilter: ?String|String[]): Stream<Vinyl>;
+
+  // Stream<BemBundle>
+  .pipe(builder({
+    js: (bundle, src) => merge(
+        src(['js'], ['js']), // Making client JS code with templates
+        src(['js'], ['bemhtml.js']).pipe(concat('all.bemhtml.js')).pipe(bemxjst.bemhtml())
+      )
+      .pipe(concat(bundle.name + '.js')),
+    css: (bundle, src) => src(['styl', 'css']) // CSS. What to do with duplicates?
+      .pipe(concat(bundle.name + '.css'))
+      .pipe(stylus())
+      .pipe(postcss(...)),
+    'bemhtml.js': (bundle, src) => src(['bemhtml.js']) // Server templates
+      .pipe(concat(bundle.name + '.bemhtml.js'))
+      .pipe(bemxjst.bemhtml())
+  }))
+  // Stream<Vinyl>
+```
+
 ## gulp-bem-bundler-fs
 
 ```js
