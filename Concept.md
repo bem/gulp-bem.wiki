@@ -68,7 +68,7 @@ Proposal 2:
 ```
 
 
-Proposal 2:
+Proposal 3:
 ```js
   src(sourceTechs: String|String[], techsFilter: ?String|String[]): Stream<Vinyl>;
 
