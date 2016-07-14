@@ -1,5 +1,3 @@
-# Concept
-
 ## bem-bundle
 
 See https://github.com/bem-sdk/bem-bundle/issues/1
