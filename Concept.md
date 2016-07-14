@@ -8,10 +8,21 @@ See https://github.com/bem-sdk/bem-bundle/issues/1
 
 Using `bem-walk` and `@bem/deps` it should return an ordered stream of required files for a bemjson/bemdecl.
 
+https://github.com/gulp-bem/gulp-bem-src/issues/2
 ```js
 const src = require('gulp-bem-src');
 
-src({levels: ['*.blocks'], tech: 'styl'}) // ? Stream<Vinyl>
+src({
+  config: BemConfig,
+  sources: String[],
+  bemdecl: *,
+  techs: String[],
+  techsAliases: ?Object<String,String[]>
+}): Stream<BemVinyl>
+
+class BemVynil extends Vynil {
+  entity: BemEntity
+}
 ```
 
 ## gulp-bem-bundle-builder
@@ -21,16 +32,42 @@ const streamFromArray = require('stream-from-array');
 const builder = require('gulp-bem-bundle-builder');
 const stylus = require('gulp-stylus');
 const babel = require('gulp-babel');
-const bemxjst = require('gulp-bem-xjst');
+const bemhtml = require('gulp-bem-xjst').bemhtml;
 const merge2 = require('merge2');
+const { filter, uniq, map } = require('gulp-bem-util');
 
 streamFromArray.obj([
     new BemBundle({
-      path: 'path-to/bundle',
+      path: './path-to/bundle',
       bemdecl: [tenorok, tenorok],
       levels: ['bundle.blocks']
     })
-  ]) // Stream<BemBundle>
+  ])
+  // Stream<BemBundle>
+  .pipe(builder({
+    js: bundle => merge(
+        // Prepending BEMHTML block
+        bundle.src('js').pipe(filter({tech: 'bemhtml.js'})
+          .pipe(concat('all.bemhtml.js')).pipe(bemhtml()),
+        // Making client JS code with templates
+        bundle.src('js').pipe(filter({tech: 'js'}))
+      )
+      .pipe(concat(bundle.name + '.js')),
+    css: bundle => bundle.src(['styl', 'css'])
+      .pipe(uniq()) // if blocks
+      .pipe(map({styl: stylus())}))
+      .pipe(concat(bundle.name + '.css'))
+      .pipe(postcss({ ... })),
+    'bemhtml.js': bundle => bundle.src(['bemhtml.js']) // Server templates
+      .pipe(concat(bundle.name + '.bemhtml.js'))
+      .pipe(bemhtml())
+  }))
+  // Stream<Vinyl> of js and css files with paths related to bundle.path
+```
+
+Proposal 1:
+```js
+  // Stream<BemBundle>
   .pipe(builder({
     techs: (bundle, src) => {
       return {
@@ -42,7 +79,8 @@ streamFromArray.obj([
         ).pipe(concat())
       };
     }
-  })) // Stream<Vinyl> of js and css files with paths related to bundle.path
+  }))
+  // Stream<Vinyl>
 ```
 
 Proposal 2:
@@ -91,21 +129,21 @@ Proposal 3:
 
 Proposal 4:
 ```js
-  src(techs: String|String[]): Stream<Vinyl>;
+  bundle.src(techs: String|String[]): Stream<Vinyl>;
 
   // Stream<BemBundle>
   .pipe(builder({
-src → bundle.src
-    js: (bundle, src) => merge(
-        src('js').pipe(tech('js')), // Making client JS code with templates
-        src('js').pipe(tech('bemhtml.js').pipe(concat('all.bemhtml.js')).pipe(bemxjst.bemhtml())
+    js: bundle => merge(
+        bundle.src('js').pipe(filter({tech: 'js'})), // Making client JS code with templates
+        bundle.src('js').pipe(filter({tech: 'bemhtml.js'}).pipe(concat('all.bemhtml.js')).pipe(bemxjst.bemhtml())
       )
       .pipe(concat(bundle.name + '.js')),
-    css: (bundle, src) => src(['styl', 'css']) // CSS. What to do with duplicates?
+    css: bundle => bundle.src(['styl', 'css'])
+      .pipe(filterDuplicates())
       .pipe(concat(bundle.name + '.css'))
       .pipe(stylus())
       .pipe(postcss(...)),
-    'bemhtml.js': (bundle, src) => src(['bemhtml.js']) // Server templates
+    'bemhtml.js': bundle => bundle.src(['bemhtml.js']) // Server templates
       .pipe(concat(bundle.name + '.bemhtml.js'))
       .pipe(bemxjst.bemhtml())
   }))
