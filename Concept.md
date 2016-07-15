@@ -34,14 +34,11 @@ const bemhtml = require('gulp-bem-xjst').bemhtml;
 const merge2 = require('merge2');
 const { filter, uniq, map } = require('gulp-bem-util');
 
-streamFromArray.obj([
-    new BemBundle({
-      path: './path-to/bundle',
-      bemdecl: [tenorok, tenorok],
-      levels: ['bundle.blocks']
-    })
-  ])
-  // Stream<BemBundle>
+gulp.src('desktop.bundles/**.bemjson.js')
+  .pipe(bemjsonToBemdecl()) // Harvest entities from bemjson and mutate Vinyl, store original bemjson
+  // Stream<Vinyl>
+  .pipe(bundlifyVinyls()) // Extend Vinyl objects with BEM-oriented data (levels)
+  // Stream<VinylBundle>
   .pipe(builder({
     js: bundle => merge(
         // Prepending BEMHTML block
@@ -58,7 +55,8 @@ streamFromArray.obj([
       .pipe(postcss({ ... })),
     'bemhtml.js': bundle => bundle.src(['bemhtml.js']) // Server templates
       .pipe(concat(bundle.name + '.bemhtml.js'))
-      .pipe(bemhtml())
+      .pipe(bemhtml()),
+    html: bundle => bundle.target('bemhtml.js').apply(bundle.bemjson)
   }))
   // Stream<Vinyl> of js and css files with paths related to bundle.path
 ```
@@ -132,20 +130,52 @@ Proposal 4:
   // Stream<BemBundle>
   .pipe(builder({
     js: bundle => merge(
-        bundle.src('js').pipe(filter({tech: 'js'})), // Making client JS code with templates
-        bundle.src('js').pipe(filter({tech: 'bemhtml.js'}).pipe(concat('all.bemhtml.js')).pipe(bemxjst.bemhtml())
+        // Prepending BEMHTML block
+        bundle.src('js').pipe(filter({tech: 'bemhtml.js'})
+          .pipe(concat('all.bemhtml.js')).pipe(bemhtml()),
+        // Making client JS code with templates
+        bundle.src('js').pipe(filter({tech: 'js'}))
       )
       .pipe(concat(bundle.name + '.js')),
     css: bundle => bundle.src(['styl', 'css'])
-      .pipe(filterDuplicates())
+      .pipe(uniq()) // if blocks
+      .pipe(map({styl: stylus())}))
       .pipe(concat(bundle.name + '.css'))
-      .pipe(stylus())
-      .pipe(postcss(...)),
+      .pipe(postcss({ ... })),
     'bemhtml.js': bundle => bundle.src(['bemhtml.js']) // Server templates
       .pipe(concat(bundle.name + '.bemhtml.js'))
-      .pipe(bemxjst.bemhtml())
+      .pipe(bemhtml())
   }))
+  // Stream<Vinyl> of js and css files with paths related to bundle.path
+```
+
+Proposal 5:
+```
+gulp.src('desktop.bundles/**.bemjson.js')
+  .pipe(bemjsonToBemdecl()) // Harvest entities from bemjson and mutate Vinyl, store original bemjson
   // Stream<Vinyl>
+  .pipe(bundlifyVinyls()) // Extend Vinyl objects with BEM-oriented data (levels)
+  // Stream<VinylBundle>
+  .pipe(builder({
+    js: bundle => merge(
+        // Prepending BEMHTML block
+        bundle.src('js').pipe(filter({tech: 'bemhtml.js'})
+          .pipe(concat('all.bemhtml.js')).pipe(bemhtml()),
+        // Making client JS code with templates
+        bundle.src('js').pipe(filter({tech: 'js'}))
+      )
+      .pipe(concat(bundle.name + '.js')),
+    css: bundle => bundle.src(['styl', 'css'])
+      .pipe(uniq()) // if blocks
+      .pipe(map({styl: stylus())}))
+      .pipe(concat(bundle.name + '.css'))
+      .pipe(postcss({ ... })),
+    'bemhtml.js': bundle => bundle.src(['bemhtml.js']) // Server templates
+      .pipe(concat(bundle.name + '.bemhtml.js'))
+      .pipe(bemhtml()),
+    html: bundle => bundle.target('bemhtml.js').apply(bundle.bemjson)
+  }))
+  // Stream<Vinyl> of js and css files with paths related to bundle.path
 ```
 
 ## gulp-bem-bundler-fs
