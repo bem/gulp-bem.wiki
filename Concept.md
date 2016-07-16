@@ -26,13 +26,17 @@ class BemVynil extends Vynil {
 ## gulp-bem-bundle-builder
 
 ```js
+const Builder = require('gulp-bem-bundle-builder');
+const BemConfig = require('bem-config');
+
+const { filter, uniq, map } = require('gulp-bem-util');
 const streamFromArray = require('stream-from-array');
-const builder = require('gulp-bem-bundle-builder');
 const stylus = require('gulp-stylus');
 const babel = require('gulp-babel');
 const bemhtml = require('gulp-bem-xjst').bemhtml;
 const merge2 = require('merge2');
-const { filter, uniq, map } = require('gulp-bem-util');
+
+const builder = Builder({config: BemConfig()});
 
 gulp.src('desktop.bundles/**.bemjson.js')
   .pipe(bemjsonToBemdecl()) // Harvest entities from bemjson and mutate Vinyl, store original bemjson
