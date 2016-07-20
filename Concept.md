@@ -123,6 +123,8 @@ gulp.src('desktop.bundles/**.bemjson.js')
 ```
 
 <!--
+// Commented out to reduce noise factor
+
 Proposal 1:
 ```js
   // Stream<BemBundle>
@@ -210,7 +212,6 @@ Proposal 4:
   }))
   // Stream<Vinyl> of js and css files with paths related to bundle.path
 ```
--->
 
 Proposal 5:
 ```
@@ -240,11 +241,12 @@ gulp.src('desktop.bundles/**.bemjson.js')
   }))
   // Stream<Vinyl> of js and css files with paths related to bundle.path
 ```
+-->
 
 ## gulp-bem-bundler-fs
 
 ```js
 const fsBundler = require('gulp-bem-bundler-fs');
 
-fsBundler('bundles/*') // Stream<BemBundle>
+fsBundler('bundles/*', bundle => (bundle.levels = ['yolka-palka.blocks'], bundle)) // Stream<BemBundle>
 ```
