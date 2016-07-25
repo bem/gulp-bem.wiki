@@ -10,9 +10,9 @@ https://github.com/gulp-bem/gulp-bem-src/issues/2
 ```js
 const src = require('gulp-bem-src');
 
-src(sources: String[], decl: Tenorok[], techs: String[], options: {
+src(sources: String[], decl: Tenorok[], tech: String, options: {
   config: ?BemConfig,
-  techsAliases: ?(Object<String,String[]>),
+  techMap: ?(Object<String,String[]>),
   // + VFS.src options
   // + Through2 options
 }): Stream<Vinyl>
@@ -38,12 +38,12 @@ const builder = Builder({
   // default (common) levels
   levels: ['common.blocks'],
   // aliases needed to link techs in fs with techs in deps files
-  techAliases: {
+  techMap: {
     // if tech name in deps js mismatch tech name in fs we should link these two names
     // with these we can fetch 'es'-files with templates both template files
     bemhtml: ['bh.js', 'bemhtml.js'],
     js: ['es']
-    // ['file.es', 'file.bh.js', 'file.bemhtml.js'] but not 'file.js'
+    // ['file.es', 'file.bh.js', 'file.bemhtml.js'] but not ['file.js']
   }
 });
 
